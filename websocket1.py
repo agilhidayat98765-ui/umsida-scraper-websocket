@@ -4,7 +4,6 @@ import json
 import requests
 from bs4 import BeautifulSoup
 
-# Konfigurasi Scraping
 URL_TARGET = "https://www.umsida.ac.id/"
 HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
 TARGET_CLASS = "gdlr-core-title-item-caption gdlr-core-info-font gdlr-core-skin-caption"
@@ -43,7 +42,6 @@ async def main():
     print("📍 URL: ws://localhost:8765")
     print("==========================================")
     async with websockets.serve(handler, "localhost", 8765):
-        # Menunggu selamanya agar server tidak mati
         await asyncio.get_running_loop().create_future()
 
 if __name__ == "__main__":
