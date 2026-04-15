@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Scraper</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f9; }
+        #log { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; background: white; border-radius: 8px; }
+        .data-item { color: #2c3e50; padding: 5px 0; border-bottom: 1px inset #eee; }
+        .info { color: #27ae60; font-weight: bold; }
+        .error { color: #e74c3c; }
+        button { padding: 10px 20px; cursor: pointer; background: #3498db; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Umsida Web Scraper (Real-time)</h1>
+    <button onclick="startScrape()">Mulai Scraping</button>
+    <p>Status: <span id="status">Terputus</span></p>
+    <div id="log"></div>
+
+    <script>
+        const socket = new WebSocket('ws://localhost:8765');
+        const logDiv = document.getElementById('log');
+        const statusSpan = document.getElementById('status');
+
+        socket.onopen = () => { statusSpan.innerText = "Terhubung"; statusSpan.className = "info"; };
+        socket.onclose = () => { statusSpan.innerText = "Terputus"; statusSpan.className = "error"; };
+
+        socket.onmessage = (event) => {
+            const response = JSON.parse(event.data);
+            const entry = document.createElement('div');
+
+            if (response.type === 'data') {
+                entry.className = 'data-item';
+                entry.innerText = `${response.payload.id}. ${response.payload.text}`;
+            } else {
+                entry.className = response.type;
+                entry.innerText = `[SYSTEM] ${response.message}`;
+            }
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        };
+
+        function startScrape() {
+            logDiv.innerHTML = "";
+            socket.send("start_scraping");
+        }
+    </script>
+</body>
+</html>
